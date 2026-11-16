@@ -27,6 +27,7 @@ FROM ghcr.io/ublue-os/bluefin-dx-nvidia-open:stable
 ## the following RUN directive does all the things required to run "build.sh" as recommended.
 
 COPY tuxedo.repo /etc/yum.repos.d/tuxedo.repo
+COPY claude-desktop.repo /etc/yum.repos.d/claude-desktop-unofficial.repo
 COPY fixtuxedo /usr/bin/fixtuxedo
 COPY fixtuxedo.service /etc/systemd/system/fixtuxedo.service
 COPY battery-cycle-fix /usr/bin/battery-cycle-fix

@@ -17,6 +17,7 @@ Personal Bluefin-DX Custom-Image für [moonflyer](https://github.com/tobehn) —
 | **LogiOps** (`logid.service`) | Erweiterte Logitech-MX-Master-Konfiguration, Gesten. |
 | **spacenavd** | 3D-Maus-Support (SpaceMouse). |
 | **rpiboot** (from source) | Raspberry Pi USB Boot Tool. |
+| **Claude Desktop** (`claude-desktop-unofficial`) | Offizielle Anthropic-Linux-App (Chat, Cowork, Code), als RPM umgepackt von [aaddrick/claude-desktop-debian](https://github.com/aaddrick/claude-desktop-debian). Updates kommen mit jedem Image-Build. Diagnose: `claude-desktop-unofficial --doctor`. |
 | **Utilities** | tmux, screen. |
 | **Starship-Prompt-Default** | Voller Pfad im Prompt statt nur Repo-Ordnername (`/usr/share/moonflyers/starship.toml`). Greift nur ohne eigene `~/.config/starship.toml`. |
 

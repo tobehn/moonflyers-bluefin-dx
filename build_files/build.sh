@@ -10,6 +10,18 @@ dnf5 install -y logiops
 dnf5 install -y spacenavd
 dnf5 install -y screen
 
+### Claude Desktop (offizielle Anthropic-Linux-App, als RPM umgepackt)
+# Anthropic liefert nur ein .deb (APT-Repo). aaddrick/claude-desktop-debian
+# packt das offizielle app.asar unverändert als RPM — installiert nach
+# /usr/lib/claude-desktop-unofficial (kein /opt-Workaround nötig).
+# Cowork-VM-Deps (qemu-kvm, edk2-ovmf, virtiofsd) bringt bluefin-dx mit;
+# Check zur Laufzeit: claude-desktop-unofficial --doctor
+dnf5 install -y claude-desktop-unofficial
+test -x /usr/bin/claude-desktop-unofficial \
+    || { echo "Claude Desktop: Launcher fehlt" >&2; exit 1; }
+test -u /usr/lib/claude-desktop-unofficial/chrome-sandbox \
+    || { echo "Claude Desktop: chrome-sandbox ohne setuid" >&2; exit 1; }
+
 # Exec perms for symlink script
 chmod +x /usr/bin/fixtuxedo
 systemctl enable /etc/systemd/system/fixtuxedo.service
