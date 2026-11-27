@@ -359,6 +359,16 @@ git clone --depth=1 --branch "${LG_VERSION}" https://github.com/gnif/LookingGlas
 # Submodule (cimgui etc.) werden für den Client gebraucht
 cd "$LG_SRC"
 git submodule update --init --recursive
+# nettle 4.0 (ab Fedora 45) hat den Längenparameter aus sha1_digest() entfernt
+# → PureSpice-Stand von B7 bricht mit -Wint-conversion ab. Upstream-Fix
+# gnif/PureSpice@8177f993 („rsa: add compatibility for nettle 4.x“) nachziehen,
+# solange der gepinnte Submodul-Stand ihn noch nicht enthält.
+PS_NETTLE4_FIX="8177f993"
+if ! grep -q USE_NETTLE_GE_4 repos/PureSpice/src/rsa.c; then
+    git -C repos/PureSpice cat-file -e "${PS_NETTLE4_FIX}^{commit}" 2>/dev/null \
+        || git -C repos/PureSpice fetch origin master
+    git -C repos/PureSpice show "$PS_NETTLE4_FIX" | git -C repos/PureSpice apply
+fi
 mkdir -p client/build
 cd client/build
 # ENABLE_BACKTRACE=OFF umgeht libbfd → vermeidet ZSTD_*-undefined-references
