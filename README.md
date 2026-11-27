@@ -51,6 +51,7 @@ Custom patches gegen Upstream-Sources liegen in [`build_files/patches/`](build_f
 | Patch | Betrifft | Grund |
 |---|---|---|
 | `0001-allow-schenker-dmi.patch` | `tuxedo-drivers` | Schenker Vision M23 ist hardware-identisch zum TUXEDO InfinityBook Pro 16 Gen8 (beide Tongfang PH6PG01/NB02), nur der DMI-Vendor unterscheidet sich. Upstream gatekeept Modul-Load auf `DMI_SYS_VENDOR = "TUXEDO"`, der CPU-Fallback greift auf Raptor Lake (13th Gen) nicht mehr. Patch forcet `tuxedo_is_compatible()` auf `return true`. |
+| `gnif/PureSpice@8177f993` (upstream, kein File) | Looking Glass B7 → PureSpice-Submodul | Fedora 45 bringt nettle 4.0 mit, `sha1_digest()` hat dort keinen Längenparameter mehr. Wird nur angewendet, wenn der gepinnte Submodul-Stand `USE_NETTLE_GE_4` noch nicht enthält. Entfällt mit dem nächsten Looking-Glass-Release. |
 
 ## Secure Boot
 
