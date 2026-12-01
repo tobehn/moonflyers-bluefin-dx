@@ -3,7 +3,7 @@
 Personal Bluefin-DX Custom-Image für [moonflyer](https://github.com/tobehn) — meinen **Schenker Vision M23** (Tongfang PH6PG01 / NB02, baugleich zum [TUXEDO InfinityBook Pro 16 Gen8](https://www.tuxedocomputers.com/en/TUXEDO-InfinityBook-Pro-16-Gen8.tuxedo)).
 
 **Base:** [`ghcr.io/ublue-os/bluefin-dx-nvidia-open:stable`](https://github.com/ublue-os/bluefin)
-**Registry:** `ghcr.io/tobehn/moonflyers-bluefin-dx:latest`
+**Registry:** `ghcr.io/tobehn/moonflyers-bluefin-dx:latest` — jeder Build bekommt zusätzlich die festen Tags `latest.JJJJMMTT` und `JJJJMMTT` (siehe [Rollback](#how-to-rebase)).
 **Builds:** GitHub Actions daily (23:50 UTC) + on push
 
 ## Included customizations
@@ -11,13 +11,14 @@ Personal Bluefin-DX Custom-Image für [moonflyer](https://github.com/tobehn) —
 | Feature | Purpose |
 |---|---|
 | **nvidia-open kernel driver** | dGPU (RTX 4060 Mobile) permanent am Host für PRIME Render Offload (FreeCAD, Blender, CUDA). Kein VM-Passthrough mehr. |
+| **dGPU-Stromsparen (D3cold)** | Die dGPU schläft im Leerlauf (`NVreg_DynamicPowerManagement=0x02`, `nvidia-d3cold-pm.service`, `nvidia-persistenced` und `supergfxd` maskiert). EGL und Vulkan sind systemweit auf die iGPU gepinnt (`/usr/lib/environment.d/98-dgpu-igpu-pinning.conf`), und mutter ignoriert die NVIDIA-Karte per udev-Regel (`61-mutter-ignore-dgpu.rules`). Die Regel ist seit Fedora 45 nötig: mutter 51.1 stürzt sonst mit dem Pinning im Anmeldebildschirm ab. Kosten: Ausgänge an der dGPU sind unter GNOME tot; eDP, HDMI und Thunderbolt hängen an der iGPU. PRIME-Offload (`switcherooctl launch -g 1 <app>`) funktioniert weiter. |
 | **tuxedo-drivers** (upstream + Schenker-DMI-Patch) | Tuxedo Control Center volle Features: Fan Curves, Battery Care, TGP-Toggle, Keyboard-Backlight. Siehe [Patches](#patches). |
 | **Looking Glass client B7** + kvmfr module | Infrastruktur für VM-Framebuffer-Passthrough (aktuell ungenutzt, vorgehalten falls Windows-CAD nötig wird). |
 | **fixtuxedo.service** | `/opt`-Symlink-Workaround für TCC auf OSTree. |
 | **LogiOps** (`logid.service`) | Erweiterte Logitech-MX-Master-Konfiguration, Gesten. |
 | **spacenavd** | 3D-Maus-Support (SpaceMouse). |
 | **rpiboot** (from source) | Raspberry Pi USB Boot Tool. |
-| **Claude Desktop** (`claude-desktop-unofficial`) | Offizielle Anthropic-Linux-App (Chat, Cowork, Code), als RPM umgepackt von [aaddrick/claude-desktop-debian](https://github.com/aaddrick/claude-desktop-debian). Updates kommen mit jedem Image-Build. Diagnose: `claude-desktop-unofficial --doctor`. |
+| **Claude Desktop** (`claude-desktop-unofficial`) | Offizielle Anthropic-Linux-App (Chat, Cowork, Code), als RPM umgepackt von [aaddrick/claude-desktop-debian](https://github.com/aaddrick/claude-desktop-debian). Nicht byte-identisch mit Anthropics Paket: `app.asar` ist gepatcht, dazu kommt ein eigener Launcher, der unter Wayland standardmäßig ohne Chromium-Sandbox startet (abschaltbar mit `CLAUDE_FORCE_SANDBOX=1`). Updates kommen mit jedem Image-Build. Diagnose: `claude-desktop-unofficial --doctor`. |
 | **Utilities** | tmux, screen. |
 | **Starship-Prompt-Default** | Voller Pfad im Prompt statt nur Repo-Ordnername (`/usr/share/moonflyers/starship.toml`). Greift nur ohne eigene `~/.config/starship.toml`. |
 
@@ -43,6 +44,15 @@ Rollback bei Problemen:
 rpm-ostree rollback
 systemctl reboot
 ```
+
+Das hält nur bis zum nächsten automatischen Update: `uupd` stellt täglich wieder `:latest` als Standard bereit. Ist `:latest` selbst kaputt, auf einen festen Stand wechseln (Datums-Tags bewegen sich nicht mehr):
+
+```bash
+sudo bootc switch ghcr.io/tobehn/moonflyers-bluefin-dx:latest.JJJJMMTT
+systemctl reboot
+```
+
+Zurück auf den laufenden Stand: `sudo bootc switch ghcr.io/tobehn/moonflyers-bluefin-dx:latest`. Solange ein Datums-Tag gesetzt ist, kommen keine System-Updates. Kein Deployment dauerhaft pinnen (`ostree admin pin`): `/boot` (974 MB) fasst nur zwei Kernel-Sätze plus das nächste Update.
 
 ## Patches
 
