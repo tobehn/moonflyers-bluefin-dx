@@ -442,6 +442,20 @@ __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json
 VK_LOADER_DRIVERS_SELECT=*intel*
 EGLENV
 
+# mutter soll die dGPU gar nicht erst als KMS-/Render-Geraet aufnehmen.
+# Grund (Diagnose 2026-12-01, Fedora 45): Mit dem Mesa-Pinning oben schlaegt EGL
+# auf der nvidia-drm-Karte absichtlich fehl. mutter 50 nahm die Karte dann
+# unbeschleunigt auf; mutter 51.1 dereferenziert an der Stelle einen NULL-Zeiger
+# (meta_render_device_is_hardware_accelerated) -> gnome-shell segfaultet im
+# GDM-Greeter -> schwarzer Bildschirm. Upstream-Fix GNOME/mutter@021706f7
+# (MR !5355) verwirft die Karte in dem Fall ebenfalls; die Regel nimmt das vorweg
+# und bleibt danach unschaedlich.
+# Kosten: Ausgaenge an der dGPU (card0-DP-3) sind unter GNOME tot. Auf dem
+# Vision M23 haengen eDP, HDMI und Thunderbolt an der iGPU (card1).
+cat > /usr/lib/udev/rules.d/61-mutter-ignore-dgpu.rules << 'MUTTERUDEV'
+SUBSYSTEM=="drm", DRIVERS=="nvidia", TAG+="mutter-device-ignore"
+MUTTERUDEV
+
 # Halter 2: power/control deterministisch auf "auto" nach Boot-Settling. Die
 # nvidia/supergfxd-udev-Rules setzen "auto" zwar bei bind, aber ein bind/unbind/
 # rebind beim Modul-Load (nvidia -> nvidia_modeset -> nvidia_drm) kann mit dem
